@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101126"><title>Mini Game Arena</title>
+<style>
+:root{--bg:#101126;--panel:#1b1d3b;--panel2:#24274b;--text:#f7f7ff;--muted:#aeb2d2;--cyan:#55e6ff;--pink:#ff69b4;--yellow:#ffd166;--green:#71f3b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#29204e 0,#101126 55%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}button,input{font:inherit}button{border:0;border-radius:14px;padding:13px 16px;font-weight:800;color:#101126;background:linear-gradient(120deg,var(--cyan),#9af5d0);cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:var(--panel2);color:var(--text);border:1px solid #41466f}.pink{background:linear-gradient(120deg,#ff70b7,#ffb36b)}.yellow{background:linear-gradient(120deg,#ffd166,#ffef9f)}.wrap{max-width:760px;margin:auto;padding:18px 15px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-size:13px;letter-spacing:2px;color:var(--cyan);font-weight:900}.pill{font-size:12px;border:1px solid #4b507d;border-radius:30px;padding:7px 10px;color:var(--muted)}h1{font-size:clamp(34px,9vw,58px);line-height:.98;margin:24px 0 8px;letter-spacing:-2px}h1 span{color:var(--cyan)}.sub{color:var(--muted);margin:0 0 20px}.card{background:linear-gradient(145deg,#202346ee,#171932ee);border:1px solid #3b406c;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.field{width:100%;background:#11142b;border:1px solid #464b78;color:white;border-radius:12px;padding:13px;margin:7px 0 10px;text-transform:uppercase;letter-spacing:2px}.muted{color:var(--muted)}.small{font-size:13px}.hidden{display:none!important}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}.player{background:#141731;border-radius:16px;padding:13px;border:1px solid #41466f}.player strong{display:block;font-size:15px}.score{font-size:30px;font-weight:950;color:var(--yellow)}.gamegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.game{background:#171a37;border:1px solid #424775;border-radius:17px;padding:15px;text-align:left;color:white;min-height:110px}.game b{display:block;font-size:16px;margin:7px 0}.game span{font-size:25px}.game small{color:var(--muted)}.stage{text-align:center;min-height:235px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px}.big{font-size:clamp(34px,10vw,64px);font-weight:950;line-height:1.1}.tapzone{width:100%;min-height:150px;border-radius:22px;background:#25294f;color:white;border:2px dashed #62699c;font-size:22px;font-weight:900}.tapzone.go{background:linear-gradient(135deg,#13a66c,#7ef0ad);color:#092319;border:0}.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}.choices button{min-height:54px}.sequence{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.dot{width:45px;height:45px;border-radius:13px;border:2px solid #555b8b;background:#2c315d}.dot.active{background:var(--yellow);border-color:white;transform:scale(1.08)}.target{position:relative;width:100%;height:210px;background:#12152e;border-radius:18px;overflow:hidden;border:1px solid #444a7c}.target button{position:absolute;width:54px;height:54px;border-radius:50%;padding:0;background:var(--pink);font-size:24px}.notice{padding:11px 13px;border-radius:12px;background:#12152e;color:var(--muted);font-size:13px;margin-top:10px}.status{color:var(--green);font-weight:800}.footer{text-align:center;color:#777da7;font-size:12px;margin-top:24px}@media(max-width:420px){.wrap{padding:14px 12px 30px}.card{padding:15px}.gamegrid{gap:8px}.game{padding:12px}}
+</style>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body><main class="wrap">
+<div class="top"><div class="brand">✦ ARCADE CLUB</div><div class="pill">2 PLAYER • ONLINE</div></div>
+<h1>MINI GAME<br><span>ARENA</span></h1><p class="sub">Two phones. One room. Bragging rights forever.</p>
+<section id="lobby" class="card">
+<h2>🎮 Create your arena</h2><p class="muted small">One player creates a room. Share the room code with your friend.</p>
+<label class="small muted">Your nickname</label><input id="hostName" class="field" maxlength="14" placeholder="PLAYER 1" value="PLAYER 1">
+<button id="createBtn" style="width:100%">CREATE PRIVATE ROOM</button>
+<div style="text-align:center;margin:14px;color:#777da7">— OR JOIN YOUR FRIEND —</div>
+<label class="small muted">Your nickname</label><input id="joinName" class="field" maxlength="14" placeholder="PLAYER 2" value="PLAYER 2">
+<label class="small muted">Room code</label><input id="roomCode" class="field" maxlength="18" placeholder="ENTER ROOM CODE">
+<button id="joinBtn" class="pink" style="width:100%">JOIN ROOM</button>
+<div id="lobbyMsg" class="notice">Tip: Both players should keep this page open and allow a few seconds to connect.</div>
+</section>
+<section id="arena" class="hidden">
+<div class="card">
+<div class="top"><div><div class="brand">PRIVATE ROOM</div><div id="roomLabel" class="big" style="font-size:27px;letter-spacing:2px">------</div></div><button id="copyBtn" class="secondary">COPY CODE</button></div>
+<div class="notice" id="connection">Waiting for your friend to join…</div>
+<div class="players" style="margin-top:12px">
+<div class="player"><strong id="p1name">PLAYER 1</strong><div class="score" id="p1score">0</div><small class="muted">POINTS</small></div>
+<div class="player"><strong id="p2name">PLAYER 2</strong><div class="score" id="p2score">0</div><small class="muted">POINTS</small></div>
+</div>
+</div>
+<div class="card" id="selectCard"><div class="top"><h2 style="margin:0">Choose a mini game</h2><span class="pill">5 GAMES</span></div><p class="muted small">The room creator chooses each round. Both players play on their own phones.</p>
+<div class="gamegrid">
+<button class="game" data-game="reaction"><span>⚡</span><b>Reaction Rush</b><small>Tap when it turns green</small></button>
+<button class="game" data-game="memory"><span>🧠</span><b>Memory Flash</b><small>Repeat the pattern</small></button>
+<button class="game" data-game="number"><span>🔢</span><b>Number Hunt</b><small>Find the hidden number</small></button>
+<button class="game" data-game="quiz"><span>❓</span><b>Quick Quiz</b><small>Beat the clock</small></button>
+<button class="game" data-game="target" style="grid-column:1/-1"><span>🎯</span><b>Target Tap</b><small>Hit as many targets as you can in 10 seconds</small></button>
+</div><div id="chooseHint" class="notice">Waiting for both players to connect.</div>
+</div>
+<div class="card hidden" id="playCard"><div class="top"><div class="brand" id="gameTag">ROUND</div><span class="pill" id="roundPill">ROUND 1</span></div><h2 id="gameTitle">Game</h2><div class="stage" id="stage"></div><div class="notice" id="gameStatus">Ready?</div><button id="backBtn" class="secondary" style="width:100%;margin-top:12px">BACK TO ARENA</button></div>
+</section>
+<div class="footer">Made for friendly rivalry ✦ Stay connected while playing</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let peer=null,conn=null,isHost=false,myName='',room='',players=[],scores=[0,0],round=0,currentGame='',gameData={},mySubmitted=false,readyTimer=null,targetTimer=null,startRetryTimer=null,activeStartId='',lastReceivedStartId='';
+const games={reaction:{title:'Reaction Rush',emoji:'⚡'},memory:{title:'Memory Flash',emoji:'🧠'},number:{title:'Number Hunt',emoji:'🔢'},quiz:{title:'Quick Quiz',emoji:'❓'},target:{title:'Target Tap',emoji:'🎯'}};
+function msg(t){$('lobbyMsg').textContent=t}function status(t){$('gameStatus').textContent=t}
+function send(o){if(conn&&conn.open)conn.send(o)}
+function sendState(){send({type:'state',players,scores,round,connected:!!conn})}
+function setPlayers(){ $('p1name').textContent=players[0]?.name||'PLAYER 1';$('p2name').textContent=players[1]?.name||'WAITING…';$('p1score').textContent=scores[0]||0;$('p2score').textContent=scores[1]||0;$('chooseHint').textContent=players.length===2?'Both players connected! Host: choose a game.':'Waiting for your friend to join…';}
+function showArena(){ $('lobby').classList.add('hidden');$('arena').classList.remove('hidden');$('roomLabel').textContent=room;setPlayers();}
+function connectEvents(c){conn=c;c.on('open',()=>{$('connection').innerHTML='<span class="status">● CONNECTED</span> — You are both in the arena.'; if(isHost){players[1]={name:remoteName||'PLAYER 2'};sendState();}else{send({type:'hello',name:myName});}setPlayers();});c.on('data',handle);c.on('close',()=>{$('connection').textContent='Friend disconnected. Rejoin using the same room code.';if(startRetryTimer){clearInterval(startRetryTimer);startRetryTimer=null;}});c.on('error',e=>{$('connection').textContent='Connection issue: '+(e&&e.type?e.type:'please reconnect');});}
+let remoteName='';
+function handle(m){
+ if(!m||!m.type)return;
+ if(m.type==='hello'&&isHost){remoteName=(m.name||'PLAYER 2').slice(0,14);players[1]={name:remoteName};sendState();setPlayers();}
+ if(m.type==='state'&&!isHost){players=m.players||players;scores=m.scores||scores;round=m.round||round;setPlayers();if(m.game)startGame(m.game,m.data||{},false);}
+ if(m.type==='start'&&!isHost){
+   // Always acknowledge receipt. Duplicate retries are acknowledged but do not restart the round.
+   send({type:'start-ack',startId:m.startId||''});
+   if(m.startId&&m.startId===lastReceivedStartId)return;
+   lastReceivedStartId=m.startId||('round-'+m.round+'-'+m.game);
+   round=m.round||round;
+   if(games[m.game])startGame(m.game,m.data||{},false);
+ }
+ if(m.type==='start-ack'&&isHost&&m.startId===activeStartId){if(startRetryTimer){clearInterval(startRetryTimer);startRetryTimer=null;}status('Your friend received the game start signal. Have fun!');}
+ if(m.type==='result'&&!isHost){scores=m.scores||scores;setPlayers();status(m.text||'Round result received.');}
+ if(m.type==='result'&&isHost){scores=m.scores||scores;setPlayers();status(m.text||'Round result received.');}
+ if(m.type==='submit'&&isHost){acceptResult(1,m.points,m.detail);}
+ if(m.type==='restart'&&!isHost){$('playCard').classList.add('hidden');$('selectCard').classList.remove('hidden');}
+}
+$('createBtn').onclick=()=>{myName=($('hostName').value.trim()||'PLAYER 1').slice(0,14);isHost=true;msg('Creating your room…');peer=new Peer('arena'+Math.random().toString(36).slice(2,9));peer.on('open',id=>{room=id;players=[{name:myName}];showArena();$('connection').textContent='Room created. Share the code with your friend.';});peer.on('connection',c=>{if(conn&&conn.open){c.close();return;}connectEvents(c);});peer.on('error',e=>msg('Could not create room. Please refresh and try again. '+e.type));};
+$('joinBtn').onclick=()=>{myName=($('joinName').value.trim()||'PLAYER 2').slice(0,14);room=$('roomCode').value.trim().toLowerCase();if(!room){msg('Enter the room code your friend shared.');return;}isHost=false;msg('Connecting to '+room+'…');peer=new Peer();peer.on('open',()=>{const c=peer.connect(room,{reliable:true});connectEvents(c);});peer.on('error',e=>msg('Could not connect. Check the code and try again. ('+e.type+')'));setTimeout(()=>{if(!conn||!conn.open)msg('Still connecting? Check both phones have internet and the room code is correct.');},9000);};
+$('copyBtn').onclick=()=>{navigator.clipboard?.writeText(room).then(()=>$('copyBtn').textContent='COPIED!').catch(()=>prompt('Copy this room code:',room));};
+document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{
+ if(!isHost)return;
+ if(!conn||!conn.open||players.length<2){$('chooseHint').textContent='Your friend is not fully connected yet. Wait until both phones show CONNECTED.';return;}
+ round++;const g=b.dataset.game;let d={};
+ if(g==='memory')d.seq=Array.from({length:5},()=>Math.floor(Math.random()*4));
+ if(g==='number')d.num=Math.floor(Math.random()*30)+1;
+ if(g==='quiz')d.q=Math.floor(Math.random()*quiz.length);
+ currentGame=g;gameData=d;results={};
+ activeStartId='round-'+round+'-'+Date.now();
+ startGame(g,d,true);
+ const packet={type:'start',startId:activeStartId,game:g,data:d,round};
+ // Retry until the other phone acknowledges, or stop after a bounded period.
+ if(startRetryTimer)clearInterval(startRetryTimer);
+ let attempts=0;
+ const transmit=()=>{if(!conn||!conn.open||attempts>=12){if(startRetryTimer){clearInterval(startRetryTimer);startRetryTimer=null;}return;}send(packet);attempts++;};
+ transmit();startRetryTimer=setInterval(transmit,700);
+ $('chooseHint').textContent=games[g].title+" selected. Waiting for your friend's phone to acknowledge…";
+});
+function startGame(g,d,host){currentGame=g;gameData=d;mySubmitted=false;$('selectCard').classList.add('hidden');$('playCard').classList.remove('hidden');$('gameTag').textContent=games[g].emoji+' MINI GAME';$('gameTitle').textContent=games[g].title;$('roundPill').textContent='ROUND '+round;const s=$('stage');s.innerHTML='';status('Play your round!');if(readyTimer)clearTimeout(readyTimer);if(targetTimer)clearInterval(targetTimer);
+ if(g==='reaction')reaction(s);if(g==='memory')memory(s,d);if(g==='number')numberGame(s,d);if(g==='quiz')quizGame(s,d);if(g==='target')targetGame(s);
+}
+function submit(points,detail){if(mySubmitted)return;mySubmitted=true;if(isHost){acceptResult(0,points,detail);}else send({type:'submit',points,detail});status('Submitted! Waiting for the other player…');}
+let results={};
+function acceptResult(idx,points,detail){results[idx]={points,detail};if(results[0]&&results[1]){const a=results[0].points,b=results[1].points;scores[0]+=a;scores[1]+=b;const text=`Round result: ${players[0].name} +${a} · ${players[1].name} +${b}. ${a===b?'It’s a tie!':a>b?players[0].name+' wins this round!':players[1].name+' wins this round!'}`;results={};setPlayers();status(text);if(isHost)send({type:'result',scores,text});$('backBtn').textContent='NEXT ROUND';}else if(isHost){send({type:'result',scores,text:'Your result is in! Waiting for your friend…'});status('Your result is in! Waiting for your friend…');}}
+function reaction(s){s.innerHTML='<div class="big">⚡</div><p class="muted">Wait for GREEN. Do not tap early!</p><button id="reactBtn" class="tapzone">WAIT…</button>';const b=$('reactBtn');let go=false,start=0;b.onclick=()=>{if(!go){status('Too early! Wait for green.');return;}const ms=Date.now()-start;submit(Math.max(1,Math.round(1000/ms*10)),ms+' ms');b.textContent=ms+' ms';};readyTimer=setTimeout(()=>{go=true;start=Date.now();b.classList.add('go');b.textContent='TAP NOW!';},1800+Math.random()*3500);}
+function memory(s,d){s.innerHTML='<p class="muted">Remember the highlighted sequence, then repeat it.</p><div class="sequence" id="pads">'+[0,1,2,3].map(i=>`<div class="dot" id="dot${i}"></div>`).join('')+'</div><div id="memMsg" class="big" style="font-size:25px">WATCH…</div><button id="memStart" disabled>REPEAT SEQUENCE</button>';let i=0;function flash(){if(i>=d.seq.length){$('memMsg').textContent='YOUR TURN';$('memStart').disabled=false;return;}const el=$('dot'+d.seq[i]);el.classList.add('active');setTimeout(()=>{el.classList.remove('active');i++;setTimeout(flash,230);},450);}setTimeout(flash,500);$('memStart').onclick=()=>{let answer=[];s.querySelectorAll('.dot').forEach((el,k)=>el.onclick=()=>{if(answer.length>=d.seq.length)return;answer.push(k);el.classList.add('active');setTimeout(()=>el.classList.remove('active'),160);if(answer.length===d.seq.length){const ok=answer.every((v,j)=>v===d.seq[j]);submit(ok?20:Math.max(0,10-answer.filter((v,j)=>v===d.seq[j]).length*2),ok?'Perfect memory':'Pattern attempted');}});$('memMsg').textContent='Tap the 4 pads';};}
+function numberGame(s,d){s.innerHTML='<p class="muted">Guess the hidden number from 1 to 30. Fewer tries = more points.</p><div class="big" id="guessHint">?</div><div class="row"><input class="field" id="guess" type="number" min="1" max="30" placeholder="Your guess"><button id="guessBtn">GUESS</button></div><div id="guessCount" class="muted">Attempts: 0</div>';let tries=0;$('guessBtn').onclick=()=>{if(mySubmitted)return;const n=Number($('guess').value);if(n<1||n>30)return;$('guess').value='';tries++;if(n===d.num){$('guessHint').textContent='🎉 FOUND!';submit(Math.max(3,20-(tries-1)*3),tries+' tries');}else $('guessHint').textContent=n<d.num?'⬆️ Higher':'⬇️ Lower';$('guessCount').textContent='Attempts: '+tries;};}
+const quiz=[['Which planet is called the Red Planet?',['Venus','Mars','Jupiter','Mercury'],1],['How many sides does a hexagon have?',['5','6','7','8'],1],['Which is the largest ocean?',['Atlantic','Indian','Pacific','Arctic'],2],['What is 12 × 8?',['86','92','96','108'],2],['Which animal is known as the Ship of the Desert?',['Horse','Camel','Elephant','Yak'],1],['How many days are there in a leap year?',['364','365','366','367'],2]];
+function quizGame(s,d){const q=quiz[d.q];s.innerHTML=`<p class="muted">Choose the correct answer. One shot only!</p><div class="big" style="font-size:25px">${q[0]}</div><div class="choices">${q[1].map((v,i)=>`<button class="secondary" data-answer="${i}">${v}</button>`).join('')}</div>`;s.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{const ok=Number(b.dataset.answer)===q[2];submit(ok?15:0,ok?'Correct':'Incorrect');b.textContent=ok?'✓ '+q[1][q[2]]:'Your answer: '+b.textContent;s.querySelectorAll('button').forEach(x=>x.disabled=true);});}
+function targetGame(s){s.innerHTML='<p class="muted">Tap as many stars as you can in 10 seconds!</p><div class="big" id="targetScore">0</div><div class="target" id="targetBox"></div><div id="targetTime" class="muted">10 seconds</div>';let count=0,left=10;function spawn(){const box=$('targetBox');box.innerHTML='';const b=document.createElement('button');b.textContent='★';b.style.left=Math.random()*78+'%';b.style.top=Math.random()*68+'%';b.onclick=()=>{count++;$('targetScore').textContent=count;spawn();};box.appendChild(b);}spawn();targetTimer=setInterval(()=>{left--;$('targetTime').textContent=left+' seconds';if(left<=0){clearInterval(targetTimer);$('targetBox').innerHTML='';submit(count*2,count+' targets');}},1000);}
+$('backBtn').onclick=()=>{if(targetTimer)clearInterval(targetTimer);if(startRetryTimer){clearInterval(startRetryTimer);startRetryTimer=null;}currentGame='';gameData={};$('playCard').classList.add('hidden');$('selectCard').classList.remove('hidden');$('backBtn').textContent='BACK TO ARENA';if(isHost){results={};send({type:'restart'});}status('Choose the next game!');};
+</script></body></html>
